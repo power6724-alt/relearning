@@ -1,0 +1,109 @@
+/* 첨삭 화면 (21.4, 캡처 04-04): 모니터링 창의 오른쪽 자리. 판(BoardPage)은 이 상자를 꽉 채운다 */
+
+.coach {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 판의 위 막대 자리 (판 안의 단추 모양 지우기(.board button)보다 강하게 쓴다) */
+.head {
+  flex: none;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 15px;
+  overflow: hidden;
+}
+
+.head .back,
+.wait .back {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.head .jump {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ?debug=1: 머리 아래에 작은 줄 하나 (메모리 · 창·화면·판·도구 크기). 오른쪽 끝이 잘려도 읽히게 왼쪽부터 쓴다 */
+.headDebug {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-top: 4px;
+}
+
+.debugRow {
+  order: 10;
+  flex-basis: 100%;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  padding-bottom: 4px;
+  font-size: 12px;
+  color: var(--color-text-muted, #666);
+  white-space: nowrap;
+}
+
+.measure {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wait {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  color: var(--color-text);
+}

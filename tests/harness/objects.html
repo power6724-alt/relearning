@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>물건 그리기 시험 화면</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #fff;
+      }
+      #stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1280px;
+        height: 800px;
+        overflow: hidden;
+      }
+      #stage canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 개발 서버에서만 열리는 화면. node tests/e2e/objects-render.mjs 가 window.__t 로 조종한다 -->
+    <div id="stage">
+      <canvas id="main"></canvas>
+      <canvas id="live"></canvas>
+    </div>
+    <script type="module" src="./objects.js"></script>
+  </body>
+</html>

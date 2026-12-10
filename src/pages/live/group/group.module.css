@@ -1,0 +1,1191 @@
+/*
+  모둠 수업 화면들 (docs/board-design.md 22.5): 설정 창, 선생님의 모둠 화면, 학생의 모둠 화면, 판 자리의 안내 카드.
+  판서 화면 안에 끼워 넣으므로 단추는 .board button(테두리·바탕 없음)보다 센 선택자(클래스 두 개)로 쓴다.
+*/
+
+.grow {
+  flex: 1;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  word-break: keep-all;
+}
+
+.errorLine {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.noteLine {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.dot {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c5c9d0;
+}
+
+.dotOn {
+  background: var(--color-ok);
+}
+
+/* ── 단추 ─────────────────────────────────────────────── */
+.setup .primaryBtn,
+.stage .primaryBtn,
+.setup .plainBtn,
+.stage .plainBtn,
+.studentRoot .plainBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.setup .primaryBtn,
+.stage .primaryBtn {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.setup .plainBtn,
+.stage .plainBtn,
+.studentRoot .plainBtn {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.setup .primaryBtn:disabled,
+.stage .primaryBtn:disabled,
+.setup .plainBtn:disabled,
+.stage .plainBtn:disabled {
+  opacity: 0.5;
+}
+
+.setup .iconBtn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+.setup .iconBtn:hover {
+  background: var(--color-bg);
+}
+
+/* ── 설정 창: 판 자리를 덮는다 ─────────────────────────────── */
+.setup {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  background: var(--color-surface);
+  touch-action: auto;
+  user-select: none;
+}
+
+.setupSide {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 300px;
+  max-width: 42%;
+  padding: 0 16px 20px;
+  border-right: 1px solid var(--color-border);
+  background: #f7f9fb;
+  overflow-y: auto;
+}
+
+.setupHead {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: #f7f9fb;
+}
+
+.setupTitle {
+  flex: 1;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.input {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  user-select: text;
+}
+
+.radios {
+  display: flex;
+  gap: 16px;
+}
+
+.setup .radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.radioMark {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #b9c0ca;
+  border-radius: 50%;
+}
+
+.radioOn .radioMark {
+  border: 5px solid var(--color-primary);
+}
+
+.segment {
+  display: flex;
+  border: 1px solid #5b6472;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.setup .segmentBtn {
+  flex: 1;
+  min-height: 42px;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.setup .segmentBtn + .segmentBtn {
+  border-left: 1px solid #5b6472;
+}
+
+.setup .segmentOn {
+  background: #5b6472;
+  color: #fff;
+}
+
+.setup .wideBtn {
+  min-height: 40px;
+  border: 1px solid #5b6472;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.setup .wideBtn:disabled,
+.setup .segmentBtn:disabled,
+.setup .radio:disabled {
+  opacity: 0.55;
+}
+
+.setup .smallBtn {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.bookLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.bookLine > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setupMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 20px;
+  overflow-y: auto;
+}
+
+.setupBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.teamForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.teamList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #f7f9fb;
+}
+
+.teamRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setup .teamPick {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.pool,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.pool {
+  border-style: dashed;
+  background: #fffaf0;
+}
+
+.poolLabel {
+  font-weight: 700;
+  color: var(--color-warn);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.column {
+  min-height: 160px;
+}
+
+.dropReady {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+  cursor: pointer;
+}
+
+.columnHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary-strong);
+}
+
+.columnBook {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  max-width: 100%;
+  color: var(--color-text);
+  font-size: 0.88rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.setup .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+  cursor: grab;
+}
+
+.setup .chipPicked {
+  border-color: var(--color-primary-strong);
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(16 24 40 / 0.18);
+}
+
+.setup .chipLocked {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.guestMark {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+/* ── 선생님의 모둠 화면 (판 자리) ──────────────────────────── */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 14px 16px;
+  overflow-y: auto;
+}
+
+.stageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.topic {
+  min-width: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.stateTag,
+.endTag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stateTag {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.stateTag[data-group-state='run'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.endTag {
+  background: #3a414c;
+  color: #fff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.groupCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 220px;
+  padding: 10px;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.groupCardOn {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage .countBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #6b7686;
+  color: #fff;
+}
+
+.countSep {
+  opacity: 0.6;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.stage .switchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  min-height: 36px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.switchKnob {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: #c5c9d0;
+}
+
+.switchKnob::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.switchOn .switchKnob {
+  background: var(--color-danger);
+}
+
+.switchOn .switchKnob::after {
+  transform: translateX(14px);
+}
+
+.dropdown {
+  position: absolute;
+  left: 10px;
+  top: 56px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  max-height: 260px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 6px 20px rgb(16 24 40 / 0.16);
+  overflow-y: auto;
+  list-style: none;
+  cursor: default;
+}
+
+.dropdown li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-weight: 600;
+}
+
+.readyText {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f7f9fb;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.thumb {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  background: #f7f9fb;
+}
+
+.thumbTag {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stage .enterBtn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 800;
+}
+
+/* ── 위 막대의 "● 모둠 수업 중 00:22 [모둠 종료]" ─────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 4px 0 10px;
+  border: 1px solid #c9c2ff;
+  border-radius: 10px;
+  background: #f1efff;
+  color: #4b3fd1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pillDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-purple);
+}
+
+.pillClock {
+  font-variant-numeric: tabular-nums;
+}
+
+.pill .pillEnd {
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: #fff;
+  color: var(--color-danger-strong);
+  font-weight: 800;
+}
+
+/* 위 막대가 넘치지 않게: 태블릿 가로(1280px)에서는 점·시계·[모둠 종료]만 */
+@media (max-width: 1400px) {
+  .pillText {
+    display: none;
+  }
+}
+
+/* ── 판 자리의 안내 카드 · 학생의 모둠 화면 ─────────────────── */
+.cardBox {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(480px, 100%);
+  padding: 28px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.cardNote {
+  color: var(--color-text-muted);
+}
+
+.cardClock {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #4b3fd1;
+}
+
+.studentRoot {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+.studentTop {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.studentTitle {
+  font-size: 1.1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.studentTopic {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studentWho {
+  overflow: hidden;
+  max-width: 34vw;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studentNote {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.memberList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+}
+
+.memberList li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+.memberList .memberMe {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* ── 모둠 판 (GroupBoard, 캡처 06-13 · 06-14) ─────────────────── */
+.gbRoot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/* 판의 위 줄 (판 안의 단추 모양 지우기(.board button)보다 강하게 쓴다) */
+.gbHead {
+  flex: none;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 15px;
+  overflow: hidden;
+}
+
+.gbHead .gbBack,
+.gbWait .gbBackPlain {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gbSep {
+  color: var(--color-text-muted);
+}
+
+.gbTitle {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbTabs {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--color-bg);
+}
+
+.gbHead .gbTab {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gbHead .gbTabOn {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 3px rgb(16 24 40 / 0.14);
+}
+
+.gbHead .gbTab:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.gbSwitch,
+.gbHead .gbSwitch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gbSwitch:disabled {
+  opacity: 0.6;
+}
+
+.gbSwitchOn .switchKnob {
+  background: var(--color-primary);
+}
+
+.gbSwitchOn .switchKnob::after {
+  transform: translateX(14px);
+}
+
+.gbHead [data-group-pause].gbSwitchOn .switchKnob {
+  background: var(--color-danger);
+}
+
+.gbBadge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gbBadgeStop {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+/* 왼쪽 위에 떠 있는 모둠원 목록 */
+.gbPanel {
+  position: absolute;
+  left: 10px;
+  top: 62px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  max-height: calc(100% - 80px);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 16px rgb(16 24 40 / 0.16);
+  overflow: hidden;
+}
+
+/* 선생님 화면에서는 이 목록이 수업 판 안에 놓인다: 판의 단추 모양 지우기(.board button)보다 강하게 쓴다 */
+.gbPanel .gbPanelHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: #6b7686;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.gbPanelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.gbAlwaysAll {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.gbMembers {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gbMembers li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+
+.gbName {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbWait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  padding: 24px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.gbError {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 7;
+  max-width: 80%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--color-danger);
+  color: #fff;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+/* 학생 화면: 위 막대 아래를 모둠 판이 채운다 */
+.boardBox {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 모둠 카드의 작은 화면 (그림은 캔버스에 그린다) */
+.thumbCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+/* 모둠 판 위 줄의 [+ 화이트보드]와 공유 중 표 (캡처 06-17 · 06-18) */
+.gbHead .gbAdd {
+  flex: none;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px dashed var(--color-border-strong, #9aa3af);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.gbSharePill {
+  flex: none;
+  padding: 6px 16px;
+  border-radius: 6px;
+  background: #5f6672;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 점검 줄 (?debug=1): 커서를 보낸·받은 횟수 */
+.gbDebug {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 7;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ── 커서·이름표 (GroupCursors): 판 오버레이 안에 판 단위로 놓고 --inv로 화면에서 같은 크기 ── */
+.tagLayer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.cursor,
+.inkTag {
+  position: absolute;
+  transform: scale(var(--inv, 1));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+/* 받는 쪽이 0.25초마다 오는 자리를 부드럽게 잇는다 */
+.cursor {
+  transition:
+    left 200ms linear,
+    top 200ms linear;
+}
+
+.cursorDot {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgb(229 72 77 / 0.85);
+  box-shadow: 0 0 0 3px rgb(229 72 77 / 0.25);
+}
+
+.cursorTag,
+.nameTag {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #8a1c24;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* 쓴 사람 이름표: 마지막 점 위에 3초 떠 있다가 흐려진다 */
+.nameTag {
+  left: 4px;
+  top: -26px;
+}
+
+.inkTag {
+  animation: inkFade 3s ease-in forwards;
+}
+
+.alwaysTag {
+  animation: none;
+}
+
+.alwaysTag .nameTag {
+  background: #3b4a8f;
+}
+
+@keyframes inkFade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── TV의 모둠 격자 (GroupTv, 22.5 "TV"): 이름은 띄우지 않는다 ── */
+.tvGrid {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--color-bg);
+  overflow-y: auto;
+}
+
+.tvGridHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.tvGridCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.tvGridName {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.tvSharePill {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  z-index: 6;
+  padding: 6px 18px;
+  border-radius: 6px;
+  background: #5f6672;
+  color: #fff;
+  font-weight: 800;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

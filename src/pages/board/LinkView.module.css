@@ -1,0 +1,222 @@
+/*
+  링크 자료 (docs/board-design.md 18.5): 판 자리에 띄우는 영상 틀·주소 카드, 자료 목록의 작은 그림 위 표시, 주소를 묻는 작은 창.
+  판서 화면의 button 기본 모양(.board button: 테두리·바탕 없음)보다 센 선택자(클래스 두 개)로 쓴다.
+*/
+
+/* ── 판 자리 (판서 영역을 덮는다. 툴바·띠·알림은 그 위에 남는다) ── */
+.view {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  padding: 16px;
+  background: var(--color-bg);
+  touch-action: auto;
+}
+
+/* 툴바가 있는 쪽은 비워 둔다 (영상의 재생 막대가 툴바에 가리지 않게) */
+.view[data-rail-side='right'] {
+  padding-right: calc(var(--rail-btn, 48px) + 36px);
+}
+
+.view[data-rail-side='left'] {
+  padding-left: calc(var(--rail-btn, 48px) + 36px);
+}
+
+.view[data-rail-side='bottom'] {
+  padding-bottom: calc(var(--rail-btn, 48px) + 36px);
+}
+
+.video {
+  background: #0f1115;
+}
+
+.frameBox {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.frame {
+  display: block;
+  border: 0;
+  border-radius: 8px;
+  background: #000;
+}
+
+/* ── 웹 주소 카드 ── */
+.cardBox {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, 100%);
+  padding: 32px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+  word-break: keep-all;
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.cardTitle {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.cardAddress {
+  max-width: 100%;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.card .openBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cardNote {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+/* ── 자료 목록의 작은 그림 위 ── */
+.thumbImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbPlay {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #c4302b;
+  color: #fff;
+}
+
+.thumbLink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  color: var(--color-primary-strong);
+  background: var(--color-primary-soft);
+}
+
+.thumbSite {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 주소를 묻는 작은 창 ── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, 100%);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  height: var(--tap-size, 44px);
+  padding: 0 12px;
+  border: 1px solid #c5c9d0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  word-break: keep-all;
+}
+
+.error {
+  color: var(--color-danger-strong);
+  font-size: 0.9rem;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+/* 선생님 화면(TV)에서만 트는 유튜브의 작은 그림 표시 */
+.thumbTv {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 링크 추가 창의 "TV에서만" 고르기 */
+.tvPick {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.tvPick input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex: none;
+}

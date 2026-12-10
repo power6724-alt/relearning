@@ -1,0 +1,104 @@
+/*
+  리러닝 공통 스타일: 색·글꼴·크기 같은 기본값을 여기에 모아 둔다.
+  화면마다 다른 스타일은 그 화면 옆의 *.module.css 파일에 둔다.
+*/
+:root {
+  /* 색: 청록을 기본으로, 중요한 단추는 주홍, 화면 공유는 분홍 */
+  --color-primary: #14a394; /* 청록: 주요 버튼, 강조 */
+  --color-primary-strong: #0e7f73;
+  --color-primary-soft: #e3f6f3;
+  --color-primary-ink: #075d56; /* 민트 바탕 위의 글자·아이콘 (명암비 6.9:1) */
+  --color-danger: #ef6a5f; /* 주홍: 수업 시작·종료처럼 중요한 버튼 */
+  --color-danger-strong: #d4483d;
+  --color-danger-soft: #fdecea;
+  --color-danger-ink: #913c31; /* 옅은 주홍 바탕 위의 글자 (6.3:1) */
+  --color-pink: #e8506b; /* 분홍: 화면 공유 표시 */
+  --color-pink-soft: #fde8ec;
+  --color-pink-ink: #85263f; /* 옅은 분홍 바탕 위의 글자 (7.6:1) */
+  --color-slate: #52636a; /* 꺼짐 표시·보조 글자 (흰 바탕 6.3:1) */
+  --color-ground: #e9eff0; /* 판 바깥·자료 탭 줄 */
+  --color-purple: #7b61ff; /* 보라 */
+  --color-ok: #1f9d55; /* 초록 점: 접속 */
+  --color-ok-soft: #e6f6ec;
+  --color-warn: #b7791f;
+  --color-warn-soft: #fff4e0;
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-border: #e3e7ee;
+  --color-text: #1f2329;
+  --color-text-muted: #636b78;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 3px rgb(16 24 40 / 0.06), 0 1px 2px rgb(16 24 40 / 0.04);
+  --tap-size: 44px; /* 손가락으로 누르기 편한 최소 크기 */
+
+  --font-sans: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR',
+    sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  color-scheme: only light;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--color-primary-strong);
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* 판서 화면이 떠 있는 동안: 브라우저가 화면 전체를 확대·당겨서 새로고침하지 못하게 한다 */
+html.board-active, html.board-active body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+/* 브라우저 확대가 이미 걸려 있으면 되돌릴 수 있게 잠깐 풀어 준다 (판서 화면 안쪽은 none 유지) */
+html.board-zoomed, html.board-zoomed body { touch-action: pinch-zoom; }

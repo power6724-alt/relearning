@@ -1,0 +1,292 @@
+/*
+  학생 모니터링 창 (docs/board-design.md 21.3, 캡처 04-02·04-03).
+  수업 화면 전체를 덮는다. 위 가운데 "● 모니터링 중 [종료]", 왼쪽 목록, 오른쪽 카드 격자.
+  확인 창(60)·게스트 창(55)보다는 아래.
+*/
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
+  touch-action: manipulation;
+}
+
+.top {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 56px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(16 24 40 / 0.12);
+}
+
+.pillDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.pill .closeBtn {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 목록(200px) 오른쪽의 격자·첨삭 판이 남은 폭을 넘지 않게: 넘치는 것은 잘라 낸다 (창 밖으로 밀어내지 않는다) */
+.body {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.side {
+  flex: none;
+  width: 200px;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding-bottom: 16px;
+}
+
+.side .allBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-right: 3px solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.side .allOn {
+  border-right-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.allIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) center / 2px 100% no-repeat,
+    linear-gradient(var(--color-surface), var(--color-surface)) center / 100% 2px no-repeat,
+    var(--color-primary);
+}
+
+.groupTitle {
+  margin: 16px 16px 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.count {
+  color: var(--color-primary);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.name,
+.row .nameBtn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.row .nameBtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.offList .row {
+  color: var(--color-text-muted);
+}
+
+.offList .name,
+.offList .nameBtn {
+  font-weight: 400;
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c5c9d0;
+}
+
+.dotOn {
+  background: var(--color-ok);
+}
+
+.dotAway {
+  background: #e02424;
+}
+
+.grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-content: start;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* 넓은 화면에서 카드가 420px을 넘지 않게 */
+@media (min-width: 1400px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 420px));
+  }
+}
+
+/* 세로로 든 태블릿: 목록을 좁히고 2열 */
+@media (max-width: 900px) {
+  .side {
+    width: 150px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.card {
+  cursor: pointer;
+}
+
+button.card:hover {
+  border-color: var(--color-primary);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+
+.tagName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25vh;
+  color: var(--color-text-muted);
+}
+
+.emptyMark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.debug {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgb(16 24 40 / 0.7);
+  color: #fff;
+  font: 12px/1.6 ui-monospace, monospace;
+  pointer-events: none;
+}

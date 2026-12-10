@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>입력 모듈 시험 화면</title>
+    <style>
+      /* 판서 화면과 같은 조건: 브라우저가 손가락 동작(확대·스크롤)을 가져가지 못하게 한다 */
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        font-family: system-ui, sans-serif;
+      }
+      #root {
+        position: absolute;
+        inset: 0;
+      }
+      /* 캔버스 밖의 가짜 툴바 (손바닥 규칙 7을 시험할 버튼이 있다) */
+      #toolbar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 0;
+        height: 60px;
+        box-sizing: border-box;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #2e3542;
+        color: #fff;
+        font-size: 13px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #btn {
+        width: 120px;
+        height: 44px;
+        font-size: 15px;
+      }
+      #board {
+        position: absolute;
+        left: 0;
+        top: 60px;
+        width: 100%;
+        height: calc(100% - 60px);
+        display: block;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* 주소에 ?panel=1 을 붙이면 보이는 숫자판 (실제 태블릿에서 입력만 따로 볼 때) */
+      #panel {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        width: min(440px, 60%);
+        max-height: 70%;
+        margin: 0;
+        padding: 8px;
+        overflow: hidden;
+        background: #ffffff;
+        color: #2e3542;
+        border: 1px solid #c5c9d0;
+        font: 11px/1.35 ui-monospace, Consolas, monospace;
+        white-space: pre-wrap;
+        pointer-events: none;
+      }
+      #panel[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <canvas id="board"></canvas>
+      <div id="toolbar">
+        <button id="btn" type="button">버튼</button>
+        <span id="info">입력 모듈 시험 화면 · 펜으로 쓰고, 손가락으로 움직이고 벌립니다</span>
+      </div>
+      <pre id="panel" hidden></pre>
+    </div>
+    <script type="module" src="./input.js"></script>
+  </body>
+</html>

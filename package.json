@@ -1,0 +1,38 @@
+{
+  "name": "relearning",
+  "private": true,
+  "version": "1.0.0",
+  "description": "리러닝(ReLearning) — 판서를 학생 태블릿과 실시간으로 나누는 수업 도구 · 제작 원곡고등학교 박종민",
+  "license": "CC-BY-NC-SA-4.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:tablet": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "emulators": "firebase emulators:start --only database,auth --project demo-relearning",
+    "rules": "node rules/build.mjs",
+    "test:rtdb": "firebase emulators:exec --only database,auth --project demo-relearning \"node --test --test-concurrency=1 tests/rtdb/*.test.js\""
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "qrcode-generator": "2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "firebase-tools": "^15.37.0",
+    "oxlint": "^1.95.0",
+    "playwright-core": "^1.65.1",
+    "vite": "^8.4.0"
+  }
+}

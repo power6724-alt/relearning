@@ -1,0 +1,72 @@
+/*
+  TV 화면 (TvRoom.jsx, docs/board-design.md 21.2). 판서 화면의 틀(.board: 화면 전체)을 함께 쓰고, 위 막대·도구 없이 판만 꽉 채운다.
+  마우스가 3초 넘게 멈추면 구석 단추와 커서를 숨긴다(.idle).
+*/
+.tv {
+  z-index: 1;
+}
+
+.stage {
+  background: var(--color-bg);
+}
+
+.idle,
+.idle * {
+  cursor: none !important;
+}
+
+/* 오른쪽 아래 구석: [전체 화면] [나가기]. 판(캔버스) 위라서 불투명한 상자 (10장) */
+.corner {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+.tv .cornerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 연결이 끊겨 따라가지 못하는 동안: 위쪽 가운데의 작은 안내 (판 위라서 불투명) */
+.offline {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-warn-soft);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* [입장 QR]: 판 위에 큰 학생 입장 QR (누르면 닫힌다) */
+.qrCover {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}

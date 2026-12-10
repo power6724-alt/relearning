@@ -1,0 +1,17 @@
+리러닝 (ReLearning)
+Copyright (c) 2026 박종민 (원곡고등학교)
+
+이 저작물은 크리에이티브 커먼즈 저작자표시-비영리-동일조건변경허락 4.0 국제 라이선스(CC BY-NC-SA 4.0)에 따라 이용할 수 있습니다.
+This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+
+전문: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.ko
+Full text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+쉽게 말하면
+- 누구나 무료로 쓰고, 고치고, 다시 나눌 수 있습니다. 학교와 교사의 수업 이용은 모두 여기에 듭니다.
+- 출처를 밝혀 주세요: "리러닝, 원곡고등학교 박종민". 앱 화면 아래의 제작자 표시는 지우지 말고, 고쳤다면 고쳤다고 덧붙여 주세요.
+- 돈을 받고 팔거나 유료 서비스에 넣을 수 없습니다(비영리).
+- 고친 것을 나눌 때는 같은 조건으로 나눠 주세요.
+- 보증이 없습니다. 이 프로그램을 써서 생긴 문제에 제작자는 책임지지 않습니다.
+
+이 저장소가 가져다 쓰는 공개 부품(React, Firebase SDK, pdf.js, pdf-lib, qrcode-generator, Vite 등)은 저마다의 라이선스를 따릅니다. node_modules 안의 각 부품 폴더에 적혀 있습니다.

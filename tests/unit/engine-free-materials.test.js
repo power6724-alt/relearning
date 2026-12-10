@@ -1,0 +1,111 @@
+// 함께보기가 꺼져 있으면 학생도 자료를 직접 고른다 (2026-12-03 사용자 요청).
+// 고른 뒤로는 선생님이 자료를 바꿔도 끌려가지 않고, 함께보기를 다시 켜면 선생님 자리로 돌아간다.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { flush, makeRoom } from './engine-kit.js'
+
+const st = (k) => k.engine.getState()
+
+test('함께보기가 켜져 있으면 학생은 자료를 고르지 못하고, 꺼지면 고른다', async () => {
+  const room = makeRoom({ follow: true })
+  room.mats.set('m2', '{"k":"w","t":"둘째 화이트보드","o":2}')
+  room.mats.set('m3', '{"k":"w","t":"셋째 화이트보드","o":3}')
+  const t = room.teacher()
+  await flush()
+  const s = room.student('s1')
+  await flush()
+  assert.equal(st(s).materialId, 'm1')
+  s.engine.selectMaterial('m2')
+  await flush()
+  assert.equal(st(s).materialId, 'm1', '함께보기 중에는 고르지 못한다')
+
+  t.engine.setFollow(false)
+  room.tick(500)
+  await flush()
+  s.engine.selectMaterial('m2')
+  await flush()
+  assert.equal(st(s).materialId, 'm2', '꺼지면 고른다')
+
+  // 학생이 고른 뒤에는 선생님이 자료를 바꿔도 끌려가지 않는다
+  t.engine.selectMaterial('m3')
+  room.tick(500)
+  await flush()
+  assert.equal(st(t).materialId, 'm3')
+  assert.equal(st(s).materialId, 'm2', '고른 자리에 남는다')
+
+  // 함께보기를 다시 켜면 선생님 자리로 간다
+  t.engine.setFollow(true)
+  room.tick(500)
+  await flush()
+  assert.equal(st(s).materialId, 'm3')
+  s.engine.selectMaterial('m1')
+  await flush()
+  assert.equal(st(s).materialId, 'm3', '다시 켜지면 고르지 못한다')
+  t.engine.destroy()
+  s.engine.destroy()
+})
+
+test('함께보기가 꺼져 있어도 학생이 아직 고르지 않았으면 선생님의 자료를 따라간다', async () => {
+  const room = makeRoom({ follow: false })
+  room.mats.set('m2', '{"k":"w","t":"둘째 화이트보드","o":2}')
+  const t = room.teacher()
+  await flush()
+  const s = room.student('s1')
+  await flush()
+  t.engine.selectMaterial('m2')
+  room.tick(500)
+  await flush()
+  assert.equal(st(s).materialId, 'm2')
+  t.engine.destroy()
+  s.engine.destroy()
+})
+
+test('선생님이 자료를 지우고 순서를 바꾼다: 학생 목록도 같이 바뀌고, 지운 번호는 다시 쓰지 않는다', async () => {
+  const room = makeRoom({ follow: true })
+  room.mats.set('m2', '{"k":"w","t":"둘째","o":2}')
+  room.mats.set('m3', '{"k":"w","t":"셋째","o":3}')
+  const t = room.teacher()
+  await flush()
+  const s = room.student('s1')
+  await flush()
+  const ids = (k) => st(k).materials.map((m) => m.id).join()
+  // 순서: m3를 위로
+  assert.equal(t.engine.moveMaterial('m3', -1), true)
+  await flush()
+  assert.equal(ids(t), 'm1,m3,m2')
+  assert.equal(ids(s), 'm1,m3,m2', '학생 목록도 같은 순서')
+  assert.equal(t.engine.moveMaterial('m1', -1), false, '맨 위는 더 못 올린다')
+  // 보고 있는 자료(m3)를 지우면 다음 자료로 간다
+  t.engine.selectMaterial('m3')
+  room.tick(500)
+  await flush()
+  assert.equal(t.engine.removeMaterial('m3'), true)
+  room.tick(500)
+  await flush()
+  assert.equal(ids(t), 'm1,m2')
+  assert.equal(ids(s), 'm1,m2', '학생 목록에서도 빠진다')
+  assert.equal(st(t).materialId, 'm2')
+  assert.equal(st(s).materialId, 'm2', '함께보기 중인 학생도 따라간다')
+  // 새 자료는 지운 번호(m3)를 다시 쓰지 않는다 (지운 자료의 필기가 새 자료에 보이지 않게)
+  t.engine.addWhiteboard()
+  await flush()
+  assert.equal(st(t).materials.at(-1).id, 'm4')
+  // 하나만 남으면 지우지 못한다. 학생은 지우지도 옮기지도 못한다
+  assert.equal(s.engine.removeMaterial('m1'), false)
+  assert.equal(s.engine.moveMaterial('m2', -1), false)
+  t.engine.removeMaterial('m2')
+  t.engine.removeMaterial('m4')
+  await flush()
+  assert.equal(t.engine.removeMaterial('m1'), false)
+  assert.equal(ids(t), 'm1')
+  t.engine.destroy()
+  s.engine.destroy()
+  // 새로 들어온 화면도 지운 자료를 보이지 않고, 번호는 기억한다
+  const again = room.teacher()
+  await flush()
+  assert.equal(ids(again), 'm1')
+  again.engine.addWhiteboard()
+  await flush()
+  assert.equal(st(again).materials.at(-1).id, 'm5')
+  again.engine.destroy()
+})

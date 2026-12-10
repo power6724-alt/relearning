@@ -1,0 +1,11 @@
+# 줄바꿈 방식을 통일한다 (윈도우·맥 어디서 고쳐도 같은 파일로 보이게)
+* text=auto eol=lf
+
+# 그림·문서 파일은 그대로 둔다
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.pptx binary

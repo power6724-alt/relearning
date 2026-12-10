@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <!-- 이 줄이 없으면 크롬이 /favicon.ico 를 찾다가 404를 콘솔 오류로 남긴다 -->
+    <link rel="icon" href="data:," />
+    <title>PDF 모듈 시험 화면</title>
+    <style>
+      body {
+        margin: 16px;
+        font: 14px/1.5 system-ui, sans-serif;
+        background: #fff;
+        color: #222;
+      }
+      #stage canvas {
+        display: block;
+        margin-top: 8px;
+        max-width: 100%;
+        border: 1px solid #c5c9d0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PDF 모듈 시험 화면</h1>
+    <p>
+      개발 서버에서만 열리는 화면입니다. <code>node tests/e2e/pdf.mjs</code> 가 이 화면을 열어
+      <code>src/board/pdf/</code> 의 모듈을 실제 크롬에서 시험합니다. PDF를 직접 골라 1쪽을 그려 볼 수도 있습니다.
+    </p>
+    <input id="file" type="file" accept="application/pdf,.pdf" />
+    <pre id="log"></pre>
+    <div id="stage"></div>
+    <script type="module" src="./pdf.js"></script>
+  </body>
+</html>

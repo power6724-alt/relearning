@@ -1,0 +1,323 @@
+/* 학생·게스트 입장 화면: 반 고르기(/j), 닫힌 화면·입장·핀 정하기(/c), 게스트(/g). 태블릿에서 손가락으로 누르기 좋게 크게 만든다 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  word-break: keep-all;
+}
+
+.className {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 800;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* 기다리는 중 표시: 깜빡이는 점 */
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+}
+
+.pulse {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* ── 입력 ─────────────────────────────────────────────── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.numberRow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* 반의 학번 앞자리: 고칠 수 없는 칸 */
+.prefix {
+  display: grid;
+  place-items: center;
+  min-width: 84px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.input {
+  width: 100%;
+  height: 60px;
+  padding: 0 16px;
+  border: 2px solid #c5c9d0;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.input::placeholder {
+  color: #b4bac4;
+  font-weight: 600;
+}
+
+.inputNo {
+  flex: 1;
+  min-width: 0;
+  letter-spacing: 0.06em;
+}
+
+/* 핀: 적은 숫자를 점으로 가린다 (비밀번호 칸을 쓰지 않는 까닭은 EntryPage.jsx에 적었다) */
+.pin {
+  -webkit-text-security: disc;
+  letter-spacing: 0.3em;
+}
+
+.error,
+.noticeLine {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+
+.error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.noticeLine {
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.submit:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.linkBtn {
+  align-self: center;
+  min-height: var(--tap-size);
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+/* ── 핀 정하기: 학번과 이름을 크게 ─────────────────────────── */
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+.whoNo {
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.whoName {
+  font-size: 2rem;
+  font-weight: 800;
+  word-break: break-all;
+}
+
+/* ── 반 고르기 ─────────────────────────────────────────── */
+.classList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.classBtn {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: 8px 12px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.classBtn:hover,
+.classBtn:focus-visible {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* 수업 화면의 이름표에서 게스트임을 알리는 작은 글 */
+.guestTag {
+  margin-left: 6px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+/* ── 수업이 없을 때: 입장 화면 위의 한 줄, 학생 클래스보드(자리 잡기용, 20.4) ── */
+.idleLine {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+.boardCard {
+  max-width: 720px;
+}
+
+.boardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.boardHead {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.pastList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pastItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap-size);
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.pastBadge {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 800;
+}
+
+.pastTitle {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.pastDate {
+  flex: none;
+  color: var(--color-text-muted);
+}

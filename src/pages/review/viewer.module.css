@@ -1,0 +1,196 @@
+/*
+  필기 열람 창 (docs/board-design.md 20.4, 캡처 05-03). 판서 화면의 틀(.board: 화면 전체, 단추 모양 지우기)을 함께 쓰고
+  그 위에 머리 줄·아래 줄을 더한다. 판(캔버스) 위에 뜨는 것은 모두 불투명한 상자에 담는다 (10장).
+*/
+.viewer {
+  z-index: 1000; /* 다른 화면·창 위에 */
+}
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 모둠 판의 자료 탭 (22.5): 머리 줄 안의 작은 단추들 */
+.tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin-right: 8px;
+}
+
+.viewer .tab {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 15px;
+  font-weight: 600;
+  color: #4a5260;
+}
+
+.viewer .tabOn {
+  border-color: var(--active);
+  background: var(--active-bg);
+  color: var(--active);
+}
+
+.viewer .iconBtn {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border-radius: 10px;
+  color: #4a5260;
+}
+
+.stage {
+  background: var(--color-bg);
+}
+
+/* 여는 중·못 찾음: 판 가운데의 안내 */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  min-height: 64px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.viewer .arrow {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border-radius: 10px;
+  color: #4a5260;
+}
+
+.viewer .arrow:disabled {
+  color: #c1c6ce;
+}
+
+.pageText {
+  min-width: 4.5em;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.whoLabel {
+  margin-right: 4px;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.select {
+  min-width: 160px;
+  max-width: 46vw;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #c5c9d0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.viewer .pdfBtn {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  background: #5b6475;
+  color: #fff;
+  font-weight: 700;
+}
+
+.viewer .pdfBtn:disabled {
+  background: #aab1bd;
+}
+
+/* PDF를 만드는 중 / 못 만듦: 아래 줄의 맨 위 한 줄 (휴대폰에서 아래 줄이 두 줄이 되어도 사람 고르기를 가리지 않는다) */
+.noteRow {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: center;
+}
+
+.pdfNote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px 8px 18px;
+  border-radius: 999px;
+  background: #3a414c;
+  color: #fff;
+  font-weight: 600;
+}
+
+.viewer .noteBtn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* 휴대폰(좁은 화면): 사람 고르기가 한 줄에 들어가게 칸을 줄인다 */
+@media (max-width: 480px) {
+  .footer {
+    gap: 8px 14px;
+    padding: 6px 8px;
+  }
+
+  .select {
+    min-width: 0;
+    width: 140px;
+  }
+}

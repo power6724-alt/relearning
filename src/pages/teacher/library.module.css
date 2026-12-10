@@ -1,0 +1,425 @@
+/* 교재 라이브러리 창과 설정의 교재 저장소 칸 (docs/board-design.md 19.8, 캡처 03-03). 색은 global.css의 변수만 쓴다 */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  height: min(780px, calc(100dvh - 32px));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.25);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.closeBtn {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  background: var(--color-bg);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+}
+
+.notConnected {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  font-weight: 600;
+}
+
+/* 왼쪽: 파일 올리기 */
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--color-primary-soft);
+  border-right: 1px solid var(--color-border);
+  outline: 2px dashed transparent;
+  outline-offset: -10px;
+}
+
+.uploadDrag {
+  outline-color: var(--color-primary);
+}
+
+.uploadIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.uploadIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.queueRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 0.92rem;
+}
+
+.queueName {
+  max-width: 100%;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.2s;
+}
+
+.okText {
+  color: var(--color-ok);
+  font-weight: 600;
+}
+
+.badText {
+  color: var(--color-danger-strong);
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+/* 원래 오류 글자 ("자세히"): 캡처 한 장으로 원인을 알 수 있게 작게 보인다 */
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* 오른쪽: 내 교재 */
+.mine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 16px 20px 0;
+}
+
+.mineHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mineTitle {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.search {
+  width: min(280px, 100%);
+}
+
+.books {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 12px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.bookRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bookRowPick {
+  cursor: pointer;
+}
+
+.bookRowOn {
+  background: var(--color-primary-soft);
+}
+
+.check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-primary);
+}
+
+.thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.bookName {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bookPages {
+  flex: none;
+  min-width: 3em;
+  text-align: right;
+}
+
+.bookAt {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bookTools {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.removeBtn {
+  color: var(--color-danger-strong);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* 미리보기 */
+.previewBackdrop {
+  z-index: 61;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  height: min(640px, calc(100dvh - 32px));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.3);
+  overflow: hidden;
+}
+
+.previewTitle {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.previewBox {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin: 12px;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+.previewCanvas {
+  display: block;
+  box-shadow: 0 1px 4px rgb(16 24 40 / 0.2);
+}
+
+.previewNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 12px 12px;
+}
+
+.previewNav button {
+  min-width: 56px;
+  font-size: 1.4rem;
+}
+
+.pageNo {
+  min-width: 5em;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 설정: 교재 저장소 칸 */
+.setupSteps li {
+  word-break: keep-all;
+}
+
+.copyWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.copyFallback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.codeBox {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.connectRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.checkList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.checkName {
+  font-weight: 600;
+}
+
+.okMark {
+  color: var(--color-ok);
+  font-weight: 700;
+}
+
+.badMark {
+  color: var(--color-danger-strong);
+  font-weight: 700;
+}
+
+.checkRow .detail {
+  flex-basis: 100%;
+}
+
+@media (max-width: 760px) {
+  .body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow-y: auto;
+  }
+
+  .upload {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .bookAt {
+    display: none;
+  }
+}

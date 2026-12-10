@@ -1,0 +1,902 @@
+/* 선생님 화면: 로그인, 내 반(/t), 반 화면(/t/class/{반}), 명단 올리기, 학생 입장 QR, 확인 창.
+   틀(머리·바닥·폭)은 live/LiveShell을 그대로 쓴다. 태블릿(1280×800)과 휴대폰(360px) 모두에서 쓴다. */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.heading {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+.subheading {
+  font-size: 1.15rem;
+  font-weight: 800;
+  word-break: keep-all;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.small {
+  font-size: 0.9rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 흰 상자 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  word-break: keep-all;
+}
+
+.tag {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.error,
+.done {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.done {
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 버튼: primary(주요) · plain(보통) · danger(지우기·끝내기). mini를 붙이면 표 안에 넣는 작은 크기 */
+.primary,
+.plain,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-size);
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.plain {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.primary:disabled,
+.plain:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.mini {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+}
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+}
+
+/* 로그인 */
+.checkLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-size);
+}
+
+.checkLine input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* 등록되지 않은 계정: 교사 번호 */
+.uidRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-weight: 700;
+}
+
+.uid {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.steps code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.account span {
+  overflow-wrap: anywhere;
+}
+
+/* 내 반 카드 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  word-break: keep-all;
+}
+
+.cardOpen {
+  border-color: var(--color-primary);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.cardName {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.state {
+  color: var(--color-text-muted);
+}
+
+.stateOpen {
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+.stateStale {
+  color: var(--color-warn);
+  font-weight: 700;
+}
+
+/* 학생 입장 QR */
+.qrBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.qr {
+  flex: none;
+  width: 168px;
+  height: 168px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.qrSide {
+  flex: 1;
+  min-width: min(220px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.address {
+  width: 100%;
+  height: var(--tap-size);
+  padding: 0 12px;
+  border: 1px solid #c5c9d0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+/* [크게 보기]: 화면 가득 (TV에 띄우거나 인쇄한다) */
+.bigQr {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  background: #fff;
+  text-align: center;
+}
+
+.bigQr svg {
+  width: min(70vh, 86vw);
+  height: min(70vh, 86vw);
+}
+
+.bigTitle {
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  font-weight: 800;
+}
+
+.bigAddress {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bigClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+@media print {
+  .bigClose {
+    display: none;
+  }
+}
+
+/* 입력 칸 */
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.input,
+.select {
+  height: var(--tap-size);
+  padding: 0 12px;
+  border: 1px solid #c5c9d0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.inputNo {
+  width: 6.5em;
+}
+
+.inputName {
+  width: min(16em, 100%);
+}
+
+.grow {
+  flex: 1;
+  min-width: min(12em, 100%);
+}
+
+/* 명단 표 */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.cellNo {
+  width: 3.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellSid {
+  width: 5.5em;
+  font-family: var(--font-mono);
+}
+
+.cellName {
+  overflow-wrap: anywhere;
+}
+
+.cellState {
+  white-space: nowrap;
+}
+
+.cellActions {
+  text-align: right;
+}
+
+.cellActions .row {
+  justify-content: flex-end;
+}
+
+.in {
+  color: var(--color-ok);
+  font-weight: 700;
+}
+
+.locked {
+  color: var(--color-danger-strong);
+  font-weight: 700;
+}
+
+/* 좁은 화면(휴대폰): 한 학생을 두 줄로 — 윗줄에 번호·학번·이름·상태, 아랫줄에 버튼 */
+@media (max-width: 640px) {
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 2.4em 4.6em 1fr auto;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table td {
+    padding: 4px;
+    border-bottom: 0;
+  }
+
+  .cellNo,
+  .cellSid {
+    width: auto;
+  }
+
+  .cellActions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 지난 수업 · 명단 올리기의 줄 */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.listRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.listRow:last-child {
+  border-bottom: 0;
+}
+
+.importPick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-size);
+  font-weight: 700;
+}
+
+.importPick input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.importDiff {
+  flex: 1;
+  min-width: min(14em, 100%);
+}
+
+.file {
+  max-width: 100%;
+}
+
+/* 확인 창 */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(16 24 40 / 0.45);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.25);
+  word-break: keep-all;
+}
+
+.dialogMessage {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.dialogButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ── 5번: 내 수업·수업 설계 (docs/board-design.md 18.5) ─────────────── */
+
+/* 반 카드의 "다음 수업" */
+.nextLine {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  overflow-wrap: anywhere;
+}
+
+.nextLabel {
+  margin-right: 4px;
+  font-weight: 800;
+  color: var(--color-primary-strong);
+}
+
+/* 차시 줄 (반 화면의 차시 목록, 수업 목록) */
+.planRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.planRow:last-child {
+  border-bottom: 0;
+}
+
+.planNo {
+  flex: none;
+  min-width: 3.6em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary-strong);
+}
+
+.planMain {
+  flex: 1;
+  min-width: min(14em, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.planTitle {
+  font-weight: 700;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.assignedList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+/* 상태: 진행 / 종료 / 예정 · 지남 / 예정 */
+.status_live {
+  color: var(--color-primary-strong);
+  font-weight: 800;
+}
+
+.status_done {
+  color: var(--color-ok);
+  font-weight: 700;
+}
+
+.status_late {
+  color: var(--color-warn);
+  font-weight: 700;
+}
+
+.status_planned {
+  color: var(--color-text-muted);
+}
+
+/* 수업 설계: 왼쪽에 이름, 오른쪽에 칸 (좁으면 위아래) */
+.formRow {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.formLabel {
+  font-weight: 700;
+}
+
+.formBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.formBody .input,
+.formBody .select {
+  width: 100%;
+}
+
+.formBody .inputNo {
+  width: 6.5em;
+}
+
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #c5c9d0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.unitPicks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 단원 이름이 길어도 칸이 화면 밖으로 나가지 않게 */
+.unitSelect {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.matRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.matRow:last-child {
+  border-bottom: 0;
+}
+
+.matKind {
+  flex: none;
+  min-width: 5.5em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 교재(저장소에 올린 PDF): 학생 기기에서 저절로 열린다 */
+.matKindBook {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.matMain {
+  flex: 1;
+  min-width: min(12em, 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.matTitle {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.matUrl {
+  overflow-wrap: anywhere;
+}
+
+.linkForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+
+/* 수업 설계의 [모둠 수업] 틀: 구성·교재 줄은 한 줄을 다 쓴다 */
+.templateForm {
+  align-items: flex-start;
+}
+
+.templateWide {
+  flex-basis: 100%;
+}
+
+.assignRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.assignRow:last-child {
+  border-bottom: 0;
+}
+
+.assignHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: var(--tap-size);
+}
+
+.assignHead input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* [저장] 줄은 화면 아래에 붙어 있다 (긴 설계를 고치는 동안에도 보이게) */
+.saveBar {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+}
+
+.pushRight {
+  margin-left: auto;
+}
+
+/* 설정 */
+.bellGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+  gap: 8px 12px;
+}
+
+.inlineField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.ttClass {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.ttScroll {
+  overflow-x: auto;
+}
+
+.ttGrid {
+  border-collapse: collapse;
+}
+
+.ttGrid th,
+.ttGrid td {
+  padding: 2px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ttGrid tbody th {
+  text-align: left;
+  font-weight: 700;
+}
+
+.ttGrid input {
+  width: 26px;
+  height: 26px;
+  margin: 6px;
+}
+
+.ttTime {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.subjectBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 480px) {
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+
+  .ttGrid th,
+  .ttGrid td {
+    padding: 2px;
+  }
+
+  .ttGrid input {
+    margin: 4px;
+  }
+}
+
+/* ── 학년도 교체 (24장) ── */
+.yearSteps,
+.yearFacts {
+  margin: 0;
+  padding-left: 1.4em;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.yearBand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.yearLate {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warn-soft);
+  word-break: keep-all;
+}
+
+/* 새 버전 알림 (UpdateNotice.jsx): 선생님 첫 화면 맨 위 */
+.updateNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+  word-break: keep-all;
+}
+
+.updateNotice p {
+  margin: 0;
+}
