@@ -60,7 +60,7 @@ export default function HomePage() {
             <Link to="/check">기기 점검</Link>
           </nav>
         )}
-        <Credit />
+        <Credit usage />
       </footer>
     </div>
   )

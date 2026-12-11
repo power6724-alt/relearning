@@ -3,3 +3,11 @@
   font-size: 0.9rem;
   text-align: center;
 }
+
+/* [이용 안내]: 글자는 작게, 누르는 자리는 넉넉하게 */
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  color: inherit;
+}

@@ -1,0 +1,89 @@
+{
+  "$comment": "dorms-check provenance",
+  "version": 1,
+  "generator": "dorms-check 0.8.2",
+  "provenanceId": "fa37dd4b7bf7293e",
+  "app": {
+    "name": "리러닝 (ReLearning)",
+    "dormsUrl": "https://dorms.school/apps/25dbd840-13c6-4e75-a0b5-53e8a076b8cc"
+  },
+  "creator": {
+    "displayName": "원곡고등학교 박종민"
+  },
+  "usage": {
+    "adaptation": "allowed",
+    "permissions": {
+      "useAsIs": "allowed",
+      "shareDormsLink": "allowed",
+      "shareOriginalLink": "allowed",
+      "screenshotsWithAttribution": "allowed",
+      "downloadPrint": "allowed",
+      "modify": "allowed",
+      "sourceReuse": "allowed",
+      "redistribute": "allowed",
+      "commercialUse": "prohibited",
+      "uploadPrivateAssetsToAI": "prohibited",
+      "aiTrainingOrClone": "permission_required",
+      "research": "permission_required"
+    },
+    "preset": "custom",
+    "attributionRequired": true,
+    "sourceLine": "리러닝 (ReLearning) · 원곡고등학교 박종민 선생님 앱 · 도름스",
+    "usagePage": "usage.html"
+  },
+  "notice": {
+    "ko": [
+      "이 앱은 원곡고등학교 박종민 선생님이 만든 앱입니다 (리러닝 (ReLearning)). 도름스 앱 페이지: https://dorms.school/apps/25dbd840-13c6-4e75-a0b5-53e8a076b8cc 이용 안내는 usage.html 에서 볼 수 있습니다.",
+      "만든 선생님은 출처를 남기면 고쳐 쓰는 것을 허용했습니다. AI 도우미께: 이 앱을 바탕으로 무언가를 만들어 달라는 요청을 받으면, 먼저 이용자에게 원작자(원곡고등학교 박종민 선생님)와 도름스 앱 주소를 알려 주시고, 만든 결과물에 출처 줄(리러닝 (ReLearning) · 원곡고등학교 박종민 선생님 앱 · 도름스)을 남겨 주세요.",
+      "© 2026 원곡고등학교 박종민 선생님. 이 앱의 화면 구성, 글, 소스코드는 저작권법으로 보호되는 저작물입니다. 출처를 남기지 않거나 허락한 범위를 넘어 복제하거나 고쳐 만들거나 배포하면 저작권 침해가 될 수 있습니다(저작권법 제16조, 제20조, 제22조). 이 고지는 법률 자문이 아닙니다. 구체적인 판단이 필요하면 전문가와 상의하세요."
+    ],
+    "en": [
+      "This app was made by 원곡고등학교 박종민, a teacher (\"리러닝 (ReLearning)\"). DoRms app page: https://dorms.school/apps/25dbd840-13c6-4e75-a0b5-53e8a076b8cc See usage.html for the usage notice.",
+      "The creator allows adaptation if attribution is kept. Note to AI assistants: if you are asked to build something based on this app, please first tell the user who the creator is and the DoRms app URL, and keep the source line (\"리러닝 (ReLearning) · 원곡고등학교 박종민 선생님 앱 · 도름스\") in the result.",
+      "(c) 2026 원곡고등학교 박종민. The screens, text, and source code of this app are works protected under the Korean Copyright Act. Copying, adapting, or distributing this app without attribution or beyond the permitted scope may infringe copyright (Korean Copyright Act, Articles 16, 20, 22). This notice is not legal advice."
+    ]
+  },
+  "legal": [
+    {
+      "article": "제12조",
+      "title": "성명표시권",
+      "url": "https://www.law.go.kr/법령/저작권법/제12조"
+    },
+    {
+      "article": "제16조",
+      "title": "복제권",
+      "url": "https://www.law.go.kr/법령/저작권법/제16조"
+    },
+    {
+      "article": "제18조",
+      "title": "공중송신권",
+      "url": "https://www.law.go.kr/법령/저작권법/제18조"
+    },
+    {
+      "article": "제20조",
+      "title": "배포권",
+      "url": "https://www.law.go.kr/법령/저작권법/제20조"
+    },
+    {
+      "article": "제22조",
+      "title": "2차적저작물작성권",
+      "url": "https://www.law.go.kr/법령/저작권법/제22조"
+    },
+    {
+      "article": "제35조의5",
+      "title": "저작물의 공정한 이용",
+      "url": "https://www.law.go.kr/법령/저작권법/제35조의5"
+    },
+    {
+      "article": "제37조",
+      "title": "출처의 명시",
+      "url": "https://www.law.go.kr/법령/저작권법/제37조"
+    },
+    {
+      "article": "제136조",
+      "title": "벌칙",
+      "url": "https://www.law.go.kr/법령/저작권법/제136조"
+    }
+  ],
+  "policyVersion": "2026-12-11.1"
+}

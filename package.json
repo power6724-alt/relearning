@@ -1,7 +1,7 @@
 {
   "name": "relearning",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "리러닝(ReLearning) — 판서를 학생 태블릿과 실시간으로 나누는 수업 도구 · 제작 원곡고등학교 박종민",
   "license": "CC-BY-NC-SA-4.0",
   "type": "module",
