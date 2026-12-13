@@ -1,6 +1,7 @@
 // 선생님 화면 시험: 실제 크롬과 Firebase 에뮬레이터 (docs/board-design.md 17.7, 17.9, 17.11).
 // 로그인(시험용 구글 계정) → 등록 → 명단 올리기 → 반 화면(더하기·빼기·핀 되돌리기·잠금 풀기) → 입장 QR
-// → 수업 열기·끝내기·이어서 열기·지우기 → 명단 다시 올리기(달라지는 것) → 다른 계정 → 반 지우기 → 로그아웃.
+// → 수업 열기·끝내기·이어서 열기·지우기 → 명단 다시 올리기(달라지는 것) → 다른 계정 → 반 지우기
+// → 엑셀 없이 반 만들기(학년·반, 학번 반)·여러 명 붙여 넣기 → 로그아웃.
 // 실행 (저장소 폴더에서. 개발 서버가 http://localhost:5180 에 떠 있어야 한다):
 //   npx firebase emulators:exec --only database,auth --project demo-relearning "node tests/e2e/teacher.mjs"
 // 이름은 모두 가짜다(학생0801, 가나다). 실제 명단은 시험에 넣지 않는다.
@@ -104,7 +105,10 @@ try {
   await admin('PUT', `teachers/${uid}`, true) // 콘솔에서 하는 등록
   await page.click('[data-recheck]')
   await page.waitForSelector('[data-no-class]')
-  check('등록한 뒤 [다시 확인]: 내 반 화면. 반이 없으면 명단 올리기부터, QR은 아직 없다', (await count(page, '[data-teacher-home]')) === 1 && (await count(page, '[data-class-card]')) === 0 && (await count(page, '[data-join-qr]')) === 0)
+  check(
+    '등록한 뒤 [다시 확인]: 내 반 화면. 반이 없으면 [명단 올리기]와 [반 만들기], QR은 아직 없다',
+    (await count(page, '[data-teacher-home]')) === 1 && (await count(page, '[data-class-card]')) === 0 && (await count(page, '[data-join-qr]')) === 0 && (await count(page, '[data-no-class-create]')) === 1,
+  )
 
   // ── 새 버전 알림 (src/lib/update.js): GitHub 대신 가짜 답을 준다 ───────────
   check('새 버전 알림: 개발 서버에서는 묻지 않아 알림이 없다', (await count(page, '[data-update-notice]')) === 0)
@@ -373,6 +377,60 @@ try {
   await page.waitForSelector(card('1학년 8반'))
   const left9 = await Promise.all([`classes/${c9}`, `rosters/${c9}`, `pins/${c9}`, `rooms/${room2}`, `mine/${uid}/classes/${c9}`, `join/${join}/classes/${c9}`].map((where) => admin('GET', where)))
   check('반 지우기: 반 이름을 적어야 지워지고, 반·명단·핀·그 반의 수업이 모두 사라진다', lockedUntilTyped && left9.every((value) => value === null) && (await waitFor(async () => (await count(page, '[data-class-card]')) === 1)))
+
+  // ── 엑셀 없이 반 만들기 + 여러 명 붙여 넣기 (2026-12-13) ─────────────────
+  await page.click('[data-open-create]')
+  await page.selectOption('[data-create-grade]', '1')
+  await page.fill('[data-create-no]', '8')
+  await page.click('[data-create-submit]')
+  await page.waitForSelector('[data-create-error]')
+  check('반 만들기: 이미 있는 1학년 8반은 또 만들지 않는다', (await text(page, '[data-create-error]')).includes('이미 있어요'))
+  await page.fill('[data-create-no]', '12')
+  await page.click('[data-create-submit]')
+  await page.waitForURL(/\/t\/class\/c[0-9a-z]+$/, { timeout: 15000 })
+  const c12 = path(page).split('/').pop()
+  await page.waitForSelector('[data-paste-students]')
+  check(
+    '1학년 12반을 만들면 그 반 화면으로 가고, 명단이 비어 있어 붙여 넣기 칸이 열려 있다',
+    (await admin('GET', `classes/${c12}/name`)) === '1학년 12반' && (await admin('GET', `classes/${c12}/p`)) === '112' && (await admin('GET', `join/${join}/classes/${c12}`)) === true,
+  )
+  await page.fill('[data-paste-text]', '가짜하나\n가짜  둘\n5\t가짜셋\n7 ')
+  check('받지 못하는 줄(이름 없는 7번)이 있으면 까닭을 보여 주고 넣지 않는다', (await count(page, '[data-paste-problems]')) === 1 && (await page.isDisabled('[data-paste-submit]')))
+  await page.fill('[data-paste-text]', '가짜하나\n가짜  둘\n5\t가짜셋')
+  check('이름만은 1번부터, "5(탭)이름"은 5번으로: 1, 2, 5번, 3명', (await text(page, '[data-paste-preview]')) === '1, 2, 5번' && (await text(page, '[data-paste-submit]')) === '3명 넣기')
+  await shot(page, '13-paste')
+  await page.click('[data-paste-submit]')
+  await page.waitForSelector('[data-paste-done]')
+  check(
+    '[3명 넣기]: 명단과 핀 0000이 들어가고 붙여 넣기 칸은 닫힌다',
+    (await admin('GET', `rosters/${c12}`))?.u11202 === '가짜 둘' && (await admin('GET', `rosters/${c12}/u11205`)) === '가짜셋' && (await admin('GET', `pins/${c12}/u11201`)) === '0000' &&
+      (await waitFor(async () => (await count(page, '[data-student]')) === 3)) && (await count(page, '[data-paste-students]')) === 0,
+  )
+  await page.click('[data-toggle-paste]')
+  await page.fill('[data-paste-text]', '가짜넷\n2 가짜중복')
+  check('다시 붙여 넣으면 이름만인 줄은 그다음 번호(6번)부터, 이미 있는 번호는 받지 않는다', (await text(page, '[data-paste-problems] li')).includes('이미 명단에 있는 번호예요(2번)'))
+  await page.goto(`${BASE_URL}/t`)
+  await page.waitForSelector(card('1학년 12반'))
+  await page.click('[data-open-create]')
+  await page.click('[data-create-kind="sid"]')
+  await page.fill('[data-create-name]', '시험 동아리')
+  await shot(page, '13a-create')
+  await page.click('[data-create-submit]')
+  await page.waitForURL(/\/t\/class\/c[0-9a-z]+$/, { timeout: 15000 })
+  const club = path(page).split('/').pop()
+  await page.waitForSelector('[data-paste-students]')
+  await page.fill('[data-paste-text]', '10805 가짜다섯\n20311\t가짜여섯')
+  await page.click('[data-paste-submit]')
+  await page.waitForSelector('[data-paste-done]')
+  check(
+    '학번 반: 앞자리 없이 만들어지고, "학번 이름"을 학번 그대로 넣는다',
+    (await admin('GET', `classes/${club}/p`)) === '' && (await admin('GET', `rosters/${club}/u10805`)) === '가짜다섯' && (await admin('GET', `rosters/${club}/u20311`)) === '가짜여섯',
+  )
+  await page.goto(`${BASE_URL}/t`)
+  await page.waitForSelector(card('시험 동아리'))
+  await page.click('[data-open-import]')
+  const template = await page.request.get(BASE_URL + (await attr(page, '[data-roster-template]', 'href')))
+  check('명단 올리기의 [빈 양식 받기]: 양식 파일이 열린다', template.status() === 200 && (await template.body()).length > 1000)
 
   // ── 새 버전을 올린 직후: 파일을 못 받으면 한 번만 새로 연다. 화면 오류에는 [새로고침] ──
   await page.evaluate(() => (window.__sameLoad = true))

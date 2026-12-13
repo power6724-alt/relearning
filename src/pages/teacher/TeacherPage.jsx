@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import ClassCreate from './ClassCreate.jsx'
 import Confirm from './Confirm.jsx'
 import JoinQr from './JoinQr.jsx'
 import Library from './Library.jsx'
@@ -14,7 +15,7 @@ import { useBooks, useBusy, useClassInfos, useConfirm, useDoors, useLessonAction
 import { lessonName, sortClasses } from './text.js'
 import styles from './teacher.module.css'
 
-// 선생님 첫 화면 /t (docs/board-design.md 17.7, 18.5, 19.8): 위에 [수업 설계] [수업 목록] [교재 라이브러리] [설정] [명단 올리기],
+// 선생님 첫 화면 /t (docs/board-design.md 17.7, 18.5, 19.8): 위에 [수업 설계] [수업 목록] [교재 라이브러리] [설정] [명단 올리기] [반 만들기],
 // 내 반 카드(과목, 다음 수업과 [수업 입장], [빈 수업 열기], [명단·차시]), 학생 입장 QR.
 
 const NONE = []
@@ -89,6 +90,7 @@ function Home({ user }) {
   const confirm = useConfirm()
   const lessons = useLessonActions({ uid: user.uid, classes, doors, work, ask: confirm.ask, navigate })
   const [importing, setImporting] = useState(false)
+  const [creating, setCreating] = useState(false) // [반 만들기] 상자
   const [libraryOpen, setLibraryOpen] = useState(false)
   const store = useStore(user.uid)
   const { books } = useBooks(libraryOpen && store?.url ? user.uid : null) // 교재 목록은 창을 열었을 때만 듣는다
@@ -123,6 +125,11 @@ function Home({ user }) {
                 명단 올리기
               </button>
             )}
+            {!creating && (
+              <button type="button" className={styles.plain} data-open-create="" onClick={() => setCreating(true)}>
+                반 만들기
+              </button>
+            )}
           </nav>
         </div>
         <UpdateNotice />
@@ -146,12 +153,15 @@ function Home({ user }) {
             불러오는 중…
           </p>
         )}
-        {mine && ids.length === 0 && !importing && (
+        {mine && ids.length === 0 && !importing && !creating && (
           <div className={styles.panel} data-no-class="">
-            <p>아직 반이 없어요. 명단 엑셀 파일(.xlsx)을 올리면 반이 만들어져요.</p>
+            <p>아직 반이 없어요. 명단 엑셀 파일(.xlsx)을 올리면 반이 한꺼번에 만들어져요. 엑셀이 없으면 [반 만들기]로 반을 하나씩 만들고 이름을 붙여 넣어요.</p>
             <div className={styles.row}>
               <button type="button" className={styles.primary} onClick={() => setImporting(true)}>
                 명단 올리기
+              </button>
+              <button type="button" className={styles.plain} data-no-class-create="" onClick={() => setCreating(true)}>
+                반 만들기
               </button>
             </div>
           </div>
@@ -175,6 +185,7 @@ function Home({ user }) {
         )}
       </section>
 
+      {creating && <ClassCreate uid={user.uid} classes={classes} ready={!loading} onClose={() => setCreating(false)} />}
       {importing && <RosterImport uid={user.uid} classes={classes} rosters={rosters} ready={!loading} onClose={() => setImporting(false)} />}
       {mine?.join && <JoinQr code={mine.join} />}
       {libraryOpen && <Library uid={user.uid} store={store} books={books} mode="manage" onClose={() => setLibraryOpen(false)} />}

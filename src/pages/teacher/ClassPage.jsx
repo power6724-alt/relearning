@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { addStudent, deleteClass, readClass, removeStudent, resetPin, unlock, unlockAll } from '../../lib/classes.js'
+import { parsePasted } from '../../lib/classForm.js'
+import { addStudent, applyRoster, deleteClass, readClass, removeStudent, resetPin, unlock, unlockAll } from '../../lib/classes.js'
 import { MAX_TRIES, sidOf } from '../../lib/codes.js'
 import { db } from '../../lib/firebase.js'
 import { lessonStatus, lessonsOfClass } from '../../lib/lessons.js'
@@ -15,7 +16,7 @@ import { STATUS_TEXT, sortClasses, sortRoster, whenText } from './text.js'
 import styles from './teacher.module.css'
 
 // 반 화면 /t/class/{반} (docs/board-design.md 17.7, 18.5): 맨 위에 차시 목록(시작 시각순, 상태, [수업 입장]/[들어가기]/[이어서 열기]),
-// 명단(핀 0000으로·잠금 풀기·빼기·학생 더하기), 지난 수업(차시 없는 빈 수업만), 반 지우기. 보관한 반이면 보기 전용 화면(OldClass.jsx, 24장).
+// 명단(핀 0000으로·잠금 풀기·빼기·학생 더하기·여러 명 붙여 넣기), 지난 수업(차시 없는 빈 수업만), 반 지우기. 보관한 반이면 보기 전용 화면(OldClass.jsx, 24장).
 
 const NONE = []
 
@@ -123,6 +124,68 @@ function AddStudent({ info, roster, work }) {
   )
 }
 
+/**
+ * [여러 명 붙여 넣기]: 한 줄에 한 명. 이름만(번호는 차례로), "번호 이름", 엑셀에서 번호·이름 두 칸을 복사한 것.
+ * 학번 반(앞자리 없음)은 "학번 이름". 받지 못하는 줄이 하나라도 있으면 넣지 않고 까닭을 보여 준다
+ */
+function PasteStudents({ info, roster, work, onDone }) {
+  const [text, setText] = useState('')
+  const whole = info.p === ''
+  const { add, problems } = parsePasted(text, info.p, roster)
+  const onSubmit = (e) => {
+    e.preventDefault()
+    work.run('paste', async () => {
+      // 누르는 사이 명단이 바뀌었을 수 있다: 지금 명단으로 다시 계산한다
+      const now = parsePasted(text, info.p, roster)
+      if (now.problems.length > 0) throw new Error('고칠 줄이 있어요. 아래 안내를 보고 고쳐 주세요.')
+      if (now.add.length === 0) throw new Error(whole ? '학번과 이름을 한 줄에 한 명씩 붙여 넣어 주세요.' : '이름을 한 줄에 한 명씩 붙여 넣어 주세요.')
+      await applyRoster(db, info.id, { add: now.add.map(({ sid, name }) => ({ sid, name })) })
+      setText('')
+      onDone(now.add.length)
+    })
+  }
+  return (
+    <form className={styles.pasteBox} data-paste-students="" onSubmit={onSubmit}>
+      <label className={styles.field}>
+        <span>{whole ? '한 줄에 한 명씩 "학번 이름" (예: 10805 홍길동)' : '한 줄에 한 명씩 이름만, 또는 "번호 이름"'}</span>
+        <textarea
+          className={styles.textarea}
+          rows={8}
+          value={text}
+          disabled={work.busy !== null}
+          placeholder={whole ? '10805 홍길동\n20311 김철수' : '홍길동\n김철수\n…'}
+          data-paste-text=""
+          onChange={(e) => setText(e.target.value)}
+        />
+      </label>
+      <p className={`${styles.muted} ${styles.small}`}>
+        {whole
+          ? '엑셀에서 학번 칸과 이름 칸을 함께 복사해 붙여 넣어도 돼요.'
+          : '엑셀에서 이름 칸만 복사하면 1번부터 차례로 번호가 붙어요(이미 학생이 있으면 그다음 번호부터). 번호 칸과 이름 칸을 함께 복사하면 적힌 번호대로 넣어요.'}
+      </p>
+      {problems.length > 0 && (
+        <ul className={styles.problems} data-paste-problems={problems.length}>
+          {problems.slice(0, 8).map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+          {problems.length > 8 && <li>…그 밖에 {problems.length - 8}줄</li>}
+        </ul>
+      )}
+      <div className={styles.row}>
+        <button type="submit" className={styles.primary} disabled={work.busy !== null || add.length === 0 || problems.length > 0} data-paste-submit="">
+          {work.busy === 'paste' ? '넣는 중…' : add.length > 0 ? `${add.length}명 넣기` : '넣기'}
+        </button>
+        {add.length > 0 && problems.length === 0 && (
+          <span className={styles.muted} data-paste-preview="">
+            {add.length <= 10 ? add.map((s) => s.no).join(', ') : `${add[0].no} ~ ${add[add.length - 1].no}`}
+            {whole ? '' : '번'}
+          </span>
+        )}
+      </div>
+    </form>
+  )
+}
+
 function ClassBody({ user, info }) {
   const navigate = useNavigate()
   const classId = info.id
@@ -140,7 +203,10 @@ function ClassBody({ user, info }) {
   const confirm = useConfirm()
   const lessons = useLessonActions({ uid: user.uid, classes: classes.some((c) => c.id === classId) ? classes : [...classes, info], doors, work, ask: confirm.ask, navigate })
   const [adding, setAdding] = useState(false)
+  const [pasting, setPasting] = useState(null) // 여러 명 붙여 넣기 상자: null이면 명단이 비었을 때만 연다
+  const [pasted, setPasted] = useState('')
   const locked = work.busy !== null
+  const pasteOpen = pasting ?? (roster !== undefined && roster !== null && Object.keys(roster).length === 0)
   const door = ids.includes(classId) ? doors[classId] : undefined
   const students = sortRoster(roster, info.p)
   // 차시 수업의 방은 차시 목록에 나오므로, 지난 수업에는 차시 없는 방(빈 수업)만 남긴다
@@ -194,6 +260,9 @@ function ClassBody({ user, info }) {
             <button type="button" className={`${styles.plain} ${styles.mini}`} data-toggle-add="" onClick={() => setAdding((on) => !on)}>
               {adding ? '더하기 닫기' : '학생 더하기'}
             </button>
+            <button type="button" className={`${styles.plain} ${styles.mini}`} data-toggle-paste="" onClick={() => setPasting(!pasteOpen)}>
+              {pasteOpen ? '붙여 넣기 닫기' : '여러 명 붙여 넣기'}
+            </button>
             <button
               type="button"
               className={`${styles.plain} ${styles.mini}`}
@@ -209,12 +278,28 @@ function ClassBody({ user, info }) {
           </div>
         </div>
         {adding && roster && <AddStudent info={info} roster={roster} work={work} />}
+        {pasteOpen && roster && (
+          <PasteStudents
+            info={info}
+            roster={roster}
+            work={work}
+            onDone={(n) => {
+              setPasted(`${n}명을 넣었어요. 처음 핀번호는 0000이에요.`)
+              setPasting(false)
+            }}
+          />
+        )}
+        {pasted && (
+          <p className={styles.done} role="status" data-paste-done="">
+            {pasted}
+          </p>
+        )}
         {!roster ? (
           <p className={styles.muted} role="status">
             명단을 불러오는 중…
           </p>
         ) : students.length === 0 ? (
-          <p className={styles.muted}>명단이 비어 있어요. [학생 더하기]로 넣거나, 내 반 화면에서 명단 엑셀 파일을 올려 주세요.</p>
+          <p className={styles.muted}>명단이 비어 있어요. 위 칸에 이름을 붙여 넣거나, 내 반 화면에서 명단 엑셀 파일을 올려 주세요.</p>
         ) : (
           <table className={styles.table}>
             <thead>

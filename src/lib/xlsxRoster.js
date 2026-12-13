@@ -386,6 +386,7 @@ export function findRoster(rows) {
   if (!numbered) return null
 
   const warnings = []
+  const empty = [] // 이름이 하나도 없는 반의 이름표
   const columns = []
   const seen = new Set()
   for (const { col, no } of labels) {
@@ -443,8 +444,10 @@ export function findRoster(rows) {
       students.push({ no: number, name })
     }
     if (students.length > 0) classes.push({ no, label, students })
-    else warnings.push(`${label}에는 이름이 없어서 뺐어요.`)
+    else empty.push(label)
   }
+  // 빈 반은 한 줄로 알린다 (양식처럼 쓰지 않는 반 칸이 여럿 있어도 알림이 길어지지 않게)
+  if (empty.length > 0) warnings.push(`${empty.join(', ')}에는 이름이 없어서 뺐어요.`)
   return classes.length > 0 ? { classes, warnings } : null
 }
 

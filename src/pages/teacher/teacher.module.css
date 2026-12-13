@@ -900,3 +900,27 @@
 .updateNotice p {
   margin: 0;
 }
+
+/* 반 만들기: 학생이 들어오는 방법 고르기 */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* 여러 명 붙여 넣기 */
+.pasteBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.problems {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--color-danger-strong);
+  font-size: 0.9rem;
+}
