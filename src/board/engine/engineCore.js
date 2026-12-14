@@ -1886,7 +1886,6 @@ export function createEngineCore(options = {}) {
         if (record.kind === 'pdf' && record.openError && !materials.isOpen(record) && materials.opening !== record) reopen(record)
         return
       }
-      if (student) sync.chose()
       switchTo(record)
     },
 

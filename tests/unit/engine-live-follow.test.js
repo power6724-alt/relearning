@@ -151,7 +151,7 @@ test('4. 학생이 손가락·확대 버튼으로 움직이면 따라보기에�
   eq([following(s), viewOf(s)], [true, followed(room, s)])
 })
 
-test('5. 함께보기를 끄면 학생이 페이지를 넘기고, 자료는 여전히 따른다. 다시 켜면 돌아온다', async () => {
+test('5. 함께보기를 끄면 학생이 페이지를 넘기고, 선생님이 자료를 바꿔도 따라가지 않는다. 다시 켜면 돌아온다', async () => {
   const { room, t, s } = await setup()
   t.engine.selectMaterial('m2')
   t.engine.goToPage(1)
@@ -169,11 +169,11 @@ test('5. 함께보기를 끄면 학생이 페이지를 넘기고, 자료는 여�
   eq([room.live.get('at') !== at, room.live.get('at').split(' ')[1], viewOf(s), st(s).pageIndex], [true, t.seen().join(), mine, 4])
   t.engine.goToPage(2)
   eq([room.live.get('at').split(' ')[0], st(s).pageIndex], ['m2/p003', 4])
-  // 교사가 자료를 바꾸면 학생도 교사의 쪽으로 간다
+  // 교사가 자료를 바꿔도 학생은 제자리에 있다 (2026-12-14: 화면 공유를 끄면 통제를 다 놓는다)
   t.engine.selectMaterial('m1')
-  eq([st(s).materialId, st(s).pageIndex, following(s)], ['m1', 0, false])
+  eq([st(s).materialId, st(s).pageIndex, following(s)], ['m2', 4, false])
   t.engine.selectMaterial('m2')
-  eq([st(s).materialId, st(s).pageIndex], ['m2', 2])
+  eq([st(s).materialId, st(s).pageIndex], ['m2', 4])
   s.engine.goToPage(0)
   t.engine.setFollow(true)
   eq([st(s).follow, st(s).pageIndex, following(s), viewOf(s)], [true, 2, true, followed(room, s)])

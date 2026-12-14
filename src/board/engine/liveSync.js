@@ -8,11 +8,13 @@
 //
 // 교사  자료·페이지가 바뀌면 바로 쓴다. 보기·화면 크기가 바뀌면 0.25초에 한 번 이하 + 멈춘 뒤 마지막 값.
 //       함께보기가 꺼져 있어도 보기를 내보낸다(TV 화면이 언제나 따른다: 21.2). start() 전에는 아무것도 쓰지 않는다.
-// 학생  자료는 언제나 따른다. 함께보기가 켜져 있으면 페이지와 보기도 따른다. 자리 변화는 버리지 않고(쓰던 것은
+// 학생  함께보기가 켜져 있으면 자료·페이지·보기를 따른다. 자리 변화는 버리지 않고(쓰던 것은
 //       엔진이 끝낸다), 보기 변화는 접촉·제스처가 끝날 때까지 미뤘다가 가장 나중 것을 적용한다.
+//       함께보기가 꺼져 있으면 선생님 자리를 자료까지 아예 따르지 않는다(2026-12-14 사용자: "화면 공유를 끄는 순간
+//       통제를 다 놓아준다". 전에는 자료를 직접 고르지 않은 학생은 선생님이 자료를 바꿀 때 끌려갔다).
+//       들어올 때만 선생님이 있는 곳에서 시작한다(그 자료가 아직 목록에 없으면 올 때까지 기다렸다 간다).
 // TV    아무것도 쓰지 않고, 함께보기와 상관없이 자료·쪽·보기를 언제나 따른다 (21.2).
-// 모둠 판의 학생 (freeWhenOff, 22.2): 함께보기("선생님 따라보기")가 꺼져 있으면 선생님 자리를 아예 따르지 않는다(자료도).
-//       켜지면 보통 방처럼 자료·쪽·보기를 따르고, 꺼지면 그 자리에 남아 자유롭게 움직인다.
+// 모둠 판의 학생 (freeWhenOff, 22.2): 위와 같고, 함께보기("선생님 따라보기")가 꺼져 있으면 들어올 때도 첫 자료에서 시작한다.
 //
 // 이 파일은 "언제 무엇을 할지"만 정한다. 실제로 페이지를 바꾸고 보기를 놓는 일은 엔진(host)이 한다.
 import { FOLLOW } from '../config.js'
@@ -53,7 +55,7 @@ export function formatAt(material, pageIndex, rect) {
  * @param {() => number} options.now 서버 시각에 맞춘 지금 (store.now)
  * @param {(fn: () => void, ms: number) => unknown} options.setTimer
  * @param {(id: unknown) => void} options.clearTimer
- * @param {boolean} [options.freeWhenOff] 학생: 함께보기가 꺼져 있는 동안 선생님 자리를 자료까지 아예 따르지 않는다 (모둠 판, 22.2)
+ * @param {boolean} [options.freeWhenOff] 학생: 함께보기가 꺼져 있으면 들어올 때도 선생님 자리로 가지 않는다 (모둠 판, 22.2)
  * @param {object} options.host 엔진이 주는 것:
  *   position() → { material, pageIndex }, visibleRect() → bu 사각형 | null(아직 보기가 없음),
  *   hasMaterial(id), goTo(material, pageIndex) (쓰던 것을 끝내고 옮긴다), isBusy() (접촉·제스처 중인가),
@@ -153,19 +155,20 @@ export function createLiveSync({ role, doc, now, setTimer, clearTimer, host, fre
 
   // ── 학생: 따라가기 ──
   let held = null // 접촉·제스처가 끝나면 적용할 교사 사각형
-  // 함께보기가 꺼진 동안 학생이 자료를 직접 골랐는가. 고른 뒤로는 교사가 자료를 바꿔도 끌려가지 않는다(함께보기를 다시 켜면 풀린다)
-  let chosen = false
+  // 들어올 때 갈 선생님의 자료가 아직 목록에 없어 기다리는 중 (함께보기가 꺼져 있어도 처음 자리까지는 간다)
+  let waiting = false
 
-  // 쪽과 보기를 따르는가: 학생은 함께보기가 켜져 있을 때, TV는 언제나
+  // 선생님 자리를 따르는가: 학생은 함께보기가 켜져 있을 때, TV는 언제나
   const following = () => follow || tv
-  // 모둠 판의 학생: 함께보기가 꺼져 있으면 선생님 자리를 아예 보지 않는다 (자료도 따라가지 않는다)
+  // 모둠 판의 학생: 함께보기가 꺼져 있으면 들어올 때도 선생님 자리로 가지 않는다
   const ignoring = () => freeWhenOff && !teacher && !tv && !follow
 
   function applyAt() {
     if (destroyed || teacher || !at || ignoring()) return
+    if (!following() && !waiting) return // 함께보기가 꺼져 있다: 학생은 자유롭다
     if (!host.hasMaterial(at.material)) return // 목록에 올 때까지 기다린다 (materialsChanged가 다시 부른다)
+    waiting = false
     const pos = host.position()
-    if (!following() && chosen) return
     if (pos.material !== at.material || (following() && pos.pageIndex !== at.pageIndex)) host.goTo(at.material, at.pageIndex)
     if (!following()) return
     if (host.isBusy()) held = at.rect
@@ -186,7 +189,6 @@ export function createLiveSync({ role, doc, now, setTimer, clearTimer, host, fre
       const on = value === true
       if (on === follow) return
       follow = on
-      chosen = false
       flags()
       if (teacher || tv || !started) return
       if (on) applyAt()
@@ -225,6 +227,7 @@ export function createLiveSync({ role, doc, now, setTimer, clearTimer, host, fre
     start() {
       if (destroyed || started) return
       started = true
+      waiting = !teacher && !tv && Boolean(at) && !ignoring() && !host.hasMaterial(at.material)
       off = doc.subscribe(onDoc)
       if (teacher) publish(true)
     },
@@ -237,14 +240,9 @@ export function createLiveSync({ role, doc, now, setTimer, clearTimer, host, fre
     /** 교사: 보기나 화면 크기가 바뀌었다 */
     viewChanged,
 
-    /** 학생: 함께보기가 꺼진 동안 자료를 직접 골랐다 */
-    chose() {
-      if (!teacher && !tv && !follow) chosen = true
-    },
-
     /** 학생: 자료 목록이 바뀌었다. 기다리던 자료가 왔으면 그리로 간다 */
     materialsChanged() {
-      if (teacher || !started || !at || ignoring() || (!following() && chosen)) return
+      if (teacher || !started || !at || ignoring() || (!following() && !waiting)) return
       const pos = host.position()
       if (pos.material !== at.material && host.hasMaterial(at.material)) applyAt()
     },

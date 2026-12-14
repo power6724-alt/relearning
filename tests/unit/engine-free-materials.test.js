@@ -1,5 +1,5 @@
 // 함께보기가 꺼져 있으면 학생도 자료를 직접 고른다 (2026-12-03 사용자 요청).
-// 고른 뒤로는 선생님이 자료를 바꿔도 끌려가지 않고, 함께보기를 다시 켜면 선생님 자리로 돌아간다.
+// 꺼져 있는 동안은 선생님이 자료를 바꿔도 끌려가지 않고(고르지 않은 학생도. 2026-12-14), 함께보기를 다시 켜면 선생님 자리로 돌아간다.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { flush, makeRoom } from './engine-kit.js'
@@ -45,9 +45,10 @@ test('함께보기가 켜져 있으면 학생은 자료를 고르지 못하고, 
   s.engine.destroy()
 })
 
-test('함께보기가 꺼져 있어도 학생이 아직 고르지 않았으면 선생님의 자료를 따라간다', async () => {
+test('함께보기가 꺼져 있으면 자료를 고르지 않은 학생도 선생님을 따라가지 않는다. 들어올 때만 선생님 자리에서 시작한다', async () => {
   const room = makeRoom({ follow: false })
   room.mats.set('m2', '{"k":"w","t":"둘째 화이트보드","o":2}')
+  room.mats.set('m3', '{"k":"w","t":"셋째 화이트보드","o":3}')
   const t = room.teacher()
   await flush()
   const s = room.student('s1')
@@ -55,8 +56,40 @@ test('함께보기가 꺼져 있어도 학생이 아직 고르지 않았으면 �
   t.engine.selectMaterial('m2')
   room.tick(500)
   await flush()
-  assert.equal(st(s).materialId, 'm2')
+  assert.equal(st(s).materialId, 'm1', '화이트보드에 그리던 학생이 끌려가지 않는다')
+  // 나중에 들어온 학생은 선생님이 있는 곳에서 시작하고, 그 뒤로는 자유롭다
+  const late = room.student('s2')
+  await flush()
+  assert.equal(st(late).materialId, 'm2', '들어올 때는 선생님 자리')
+  t.engine.selectMaterial('m3')
+  room.tick(500)
+  await flush()
+  assert.equal(st(late).materialId, 'm2')
+  assert.equal(st(s).materialId, 'm1')
+  // 화면 공유를 켜면 모두 선생님 자리로 온다
+  t.engine.setFollow(true)
+  room.tick(500)
+  await flush()
+  assert.equal(st(s).materialId, 'm3')
+  assert.equal(st(late).materialId, 'm3')
   t.engine.destroy()
+  s.engine.destroy()
+  late.engine.destroy()
+})
+
+test('함께보기가 꺼져 있을 때 들어온 학생: 선생님의 자료가 아직 목록에 없으면 올 때까지 기다렸다 간다(한 번만)', async () => {
+  const room = makeRoom({ follow: false })
+  room.live.set('at', 'm7/p001 0,0,960,540')
+  const s = room.student('s1')
+  await flush()
+  assert.equal(st(s).materialId, 'm1', '모르는 자료: 첫 자료에서 기다린다')
+  room.mats.set('m7', '{"k":"w","t":"일곱째","o":7}')
+  await flush()
+  assert.equal(st(s).materialId, 'm7', '자료가 오면 선생님 자리로 간다')
+  room.mats.set('m8', '{"k":"w","t":"여덟째","o":8}')
+  room.live.set('at', 'm8/p001 0,0,960,540')
+  await flush()
+  assert.equal(st(s).materialId, 'm7', '그 뒤로는 따라가지 않는다')
   s.engine.destroy()
 })
 

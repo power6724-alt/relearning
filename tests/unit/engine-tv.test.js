@@ -118,7 +118,6 @@ test('2. liveSync tv: 함께보기가 꺼져 있어도 자료·쪽·보기를 �
   doc.remote('follow', true)
   doc.remote('follow', false)
   eq(host.calls.some((c) => c[0] === 'unfollow'), false)
-  sync.chose()
   doc.remote('at', 'm1/p001 0,0,1920,1080')
   eq(host.pos, { material: 'm1', pageIndex: 0 })
   sync.setFollow(true)
