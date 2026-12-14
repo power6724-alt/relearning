@@ -14,7 +14,7 @@ import styles from './teacher.module.css'
 
 const GRADES = ['1', '2', '3', '4', '5', '6']
 const NOT_FOUND =
-  "이 파일에서 명단을 찾지 못했어요. 한 줄에 '1반', '2반'처럼 반 이름이 나란히 있고, 그 왼쪽에 번호(1, 2, 3…)가 내려가는 표인지 확인해 주세요. 위의 [빈 양식 받기]에 이름을 붙여 넣어 올려도 돼요."
+  "이 파일에서 명단을 찾지 못했어요. 한 줄에 '1반', '2반'처럼 반 이름이 나란히 있고, 그 왼쪽에 번호(1, 2, 3…)가 내려가는 표인지 확인해 주세요. 위의 [빈 양식 받기]에 반 이름과 학생 이름을 적어 올려도 돼요."
 
 // 학번 목록을 "3번, 12번"처럼 번호로 보여 준다 (이름은 미리보기에 띄우지 않는다)
 const numbers = (sids, p) => sids.map((sid) => `${Number(studentNoOf(sid).slice(p.length))}번`).join(', ')
@@ -147,7 +147,7 @@ export default function RosterImport({ uid, classes, rosters, ready, onClose }) 
         <a href="/roster-template.xlsx" download="리러닝 명단 양식.xlsx" data-roster-template="">
           빈 양식 받기
         </a>
-        에 이름을 붙여 넣어 올려 주세요.
+        에 반 이름과 학생 이름을 적어 올려 주세요.
       </p>
       <input
         type="file"

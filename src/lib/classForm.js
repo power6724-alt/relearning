@@ -11,7 +11,7 @@ const oneSpace = (text) => String(text ?? '').replace(/\s+/g, ' ').trim()
 /**
  * 만들 반의 정보. 잘못된 것이 있으면 화면에 그대로 보여 줄 수 있는 말과 함께 실패한다.
  * @param {{ kind: 'number' | 'sid', grade?: string | number, no?: string | number, name?: string }} form
- *   kind 'number': 학년·반 (학생은 반을 고른 뒤 번호로 들어온다. 학번 = 학년 + 반 두 자리 + 번호 두 자리)
+ *   kind 'number': 학년·반 (학생은 반을 고른 뒤 번호로 들어온다. 학번 = 학년 + 반 두 자리 + 번호 두 자리). no는 '8'이나 '8반'
  *   kind 'sid': 학번으로 들어오는 반 (선택과목·동아리처럼 여러 반 학생이 섞일 때. 학생은 학번을 통째로 넣는다)
  * @param {Array<{ name: string, p: string }>} classes 지금 내 반들 (같은 반을 또 만들지 않게)
  * @returns {{ name: string, p: string, o: number }} createClass에 넘길 값
@@ -24,9 +24,10 @@ export function classPlan(form, classes = []) {
     return { name, p: '', o: 0 }
   }
   const grade = Number(form?.grade)
-  const no = Number(String(form?.no ?? '').trim())
+  const typed = String(form?.no ?? '').replace(/\s+/g, '').replace(/반$/, '') // '8', '8반', '8 반' 모두
+  const no = Number(typed)
   if (!Number.isInteger(grade) || grade < 1 || grade > 6) throw new Error('학년을 골라 주세요.')
-  if (!/^[0-9]{1,2}$/.test(String(form?.no ?? '').trim()) || no < 1 || no > MAX_CLASS_NO) throw new Error(`반은 1부터 ${MAX_CLASS_NO}까지의 숫자로 적어 주세요.`)
+  if (!/^[0-9]{1,2}$/.test(typed) || no < 1 || no > MAX_CLASS_NO) throw new Error(`반은 1부터 ${MAX_CLASS_NO}까지의 숫자로 적어 주세요.`)
   const p = `${grade}${String(no).padStart(2, '0')}`
   const name = `${grade}학년 ${no}반`
   if (classes.some((c) => c.p === p)) throw new Error(`${name}이 이미 있어요. 내 반 목록에서 그 반을 열어 주세요.`)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { MAX_CLASS_NO, classPlan } from '../../lib/classForm.js'
+import { classPlan } from '../../lib/classForm.js'
 import { createClass } from '../../lib/classes.js'
 import { db } from '../../lib/firebase.js'
 import { useBusy } from './hooks.js'
@@ -44,17 +44,17 @@ export default function ClassCreate({ uid, classes, ready, onClose }) {
       </div>
       <form className={styles.pasteBox} onSubmit={onSubmit}>
         <fieldset className={styles.choices}>
-          <legend className={styles.field}>학생은 어떻게 들어오나요?</legend>
+          <legend className={styles.field}>어떤 반인가요?</legend>
           <label className={styles.importPick}>
             <input type="radio" name="kind" value="number" checked={kind === 'number'} disabled={locked} data-create-kind="number" onChange={() => setKind('number')} />
             <span>
-              반을 고르고 번호로 <span className={styles.muted}>(학년·반이 정해진 반)</span>
+              학년·반이 정해진 반 <span className={styles.muted}>(예: 1학년 8반. 학생은 반을 고르고 번호를 넣어요)</span>
             </span>
           </label>
           <label className={styles.importPick}>
             <input type="radio" name="kind" value="sid" checked={kind === 'sid'} disabled={locked} data-create-kind="sid" onChange={() => setKind('sid')} />
             <span>
-              학번으로 <span className={styles.muted}>(선택과목·동아리처럼 여러 반 학생이 섞인 반)</span>
+              여러 반 학생이 섞인 반 <span className={styles.muted}>(예: 선택과목·동아리. 번호가 겹치니 학생은 반을 고르고 학번을 넣어요)</span>
             </span>
           </label>
         </fieldset>
@@ -75,13 +75,12 @@ export default function ClassCreate({ uid, classes, ready, onClose }) {
               <span>반</span>
               <input
                 className={`${styles.input} ${styles.inputNo}`}
-                inputMode="numeric"
-                maxLength={2}
+                maxLength={5}
                 value={no}
                 disabled={locked}
-                placeholder={`1~${MAX_CLASS_NO}`}
+                placeholder="예: 8반"
                 data-create-no=""
-                onChange={(e) => setNo(e.target.value.replace(/[^0-9]/g, ''))}
+                onChange={(e) => setNo(e.target.value)}
               />
             </label>
           </div>
@@ -94,7 +93,7 @@ export default function ClassCreate({ uid, classes, ready, onClose }) {
         <p className={`${styles.muted} ${styles.small}`}>
           {kind === 'number'
             ? '학번은 학년 + 반 두 자리 + 번호 두 자리예요(1학년 8반 5번 → 10805). 만든 뒤 반 화면에서 학생 이름을 붙여 넣어요.'
-            : '학생은 반을 고른 뒤 자기 학번을 통째로 넣어요. 만든 뒤 반 화면에서 "학번 이름"을 한 줄에 한 명씩 붙여 넣어요.'}
+            : '8반 5번과 9반 5번이 함께 있으면 번호만으로는 누구인지 모르니, 학생은 이 반을 고른 뒤 번호 대신 학번(예: 10805)을 넣어요. 만든 뒤 반 화면에서 "학번 이름"을 한 줄에 한 명씩 붙여 넣어요.'}
         </p>
         {work.message && (
           <p className={styles.error} role="alert" data-create-error="">

@@ -385,7 +385,7 @@ try {
   await page.click('[data-create-submit]')
   await page.waitForSelector('[data-create-error]')
   check('반 만들기: 이미 있는 1학년 8반은 또 만들지 않는다', (await text(page, '[data-create-error]')).includes('이미 있어요'))
-  await page.fill('[data-create-no]', '12')
+  await page.fill('[data-create-no]', '12반')
   await page.click('[data-create-submit]')
   await page.waitForURL(/\/t\/class\/c[0-9a-z]+$/, { timeout: 15000 })
   const c12 = path(page).split('/').pop()

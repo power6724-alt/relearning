@@ -171,6 +171,8 @@ async function main() {
     await page.check('[data-import-class="8"] input')
     const fresh = await has(page, '[data-import-new]')
     await page.click('[data-import-apply]')
+    // 반 카드는 반을 만들자마자 뜨고 명단은 그 뒤에 쓴다: "적용했어요"까지 기다린다
+    await page.waitForSelector('[data-import-done]', { timeout: 15000 })
     await waitFor(async () => (await count(page, '[data-class-card]')) === 2)
     const classes = Object.keys(await admin('GET', `mine/${uid}/classes`))
     const A2 = classes.find((id) => id !== C)

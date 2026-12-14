@@ -16,9 +16,11 @@ const message = (fn) => {
 test('학년·반: 이름과 학번 앞자리가 정해지고, 같은 반은 또 만들지 않는다', () => {
   eq(classPlan({ kind: 'number', grade: '1', no: '8' }), { name: '1학년 8반', p: '108', o: 8 })
   eq(classPlan({ kind: 'number', grade: 3, no: ' 12 ' }), { name: '3학년 12반', p: '312', o: 12 })
+  eq(classPlan({ kind: 'number', grade: '1', no: '11반' }), { name: '1학년 11반', p: '111', o: 11 })
+  eq(classPlan({ kind: 'number', grade: '1', no: '9 반' }), { name: '1학년 9반', p: '109', o: 9 })
   assert.match(message(() => classPlan({ kind: 'number', grade: '1', no: '8' }, [{ name: '1학년 8반', p: '108' }])), /이미 있어요/)
   assert.match(message(() => classPlan({ kind: 'number', grade: '', no: '8' })), /학년을 골라/)
-  for (const no of ['', '0', '100', '1.5', '가']) assert.match(message(() => classPlan({ kind: 'number', grade: '2', no })), /1부터 99/)
+  for (const no of ['', '0', '100', '1.5', '가', '반', '8반반']) assert.match(message(() => classPlan({ kind: 'number', grade: '2', no })), /1부터 99/)
 })
 
 test('학번 반: 적은 이름 그대로, 학번 앞자리는 비운다', () => {

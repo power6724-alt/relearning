@@ -317,6 +317,7 @@ export async function readXlsx(data) {
 
 const CLASS_LABEL = /^(\d{1,2})\s?반$/ // '2반', '2 반'만 반 이름으로 본다
 const NUMBER = /^\d{1,2}$/
+const NUMBER_HEAD = /^번\s?호$/ // 번호 칸의 머리글
 
 /** 40자까지만 (이모지 같은 두 칸짜리 글자의 가운데를 자르지 않는다) */
 function cutName(name) {
@@ -329,6 +330,7 @@ function cutName(name) {
 /**
  * 표에서 반 명단을 찾는다. 칸의 위치가 아니라 내용으로 찾는다 (17.9):
  * 'N반' 칸이 둘 이상인 첫 줄이 머리줄, 그 칸들이 반, 그 왼쪽에서 1, 2, 3…이 내려가는 칸이 번호.
+ * 'N반' 칸이 하나뿐이어도 그 왼쪽에 '번호' 칸이 있으면 머리줄로 본다(담임의 한 반 명단, 명단 양식에 한 반만 적은 것).
  * 첫 반이 '2반'이고 그 바로 왼쪽 머리칸이 비어 있는데 아래에 이름이 있으면 그 칸을 1반으로 본다.
  * @param {string[][]} rows readXlsx가 준 시트의 rows
  * @returns {{ classes: { no: number, label: string, students: { no: number, name: string }[] }[], warnings: string[] } | null}
@@ -341,7 +343,7 @@ export function findRoster(rows) {
     return value == null ? '' : String(value)
   }
 
-  // 머리줄: 'N반' 칸이 둘 이상인 첫 줄
+  // 머리줄: 'N반' 칸이 둘 이상인 첫 줄, 또는 '번호' 칸 오른쪽에 'N반' 칸이 하나 있는 첫 줄
   let head = -1
   let labels = []
   for (let r = 0; r < rows.length && head < 0; r++) {
@@ -350,7 +352,8 @@ export function findRoster(rows) {
       const m = CLASS_LABEL.exec(at(r, c).trim())
       if (m && Number(m[1]) >= 1) found.push({ col: c, no: Number(m[1]) })
     }
-    if (found.length >= 2) {
+    const numberHead = found.length === 1 && rows[r].slice(0, found[0].col).some((_, c) => NUMBER_HEAD.test(at(r, c).trim()))
+    if (found.length >= 2 || numberHead) {
       head = r
       labels = found
     }
@@ -445,6 +448,12 @@ export function findRoster(rows) {
     }
     if (students.length > 0) classes.push({ no, label, students })
     else empty.push(label)
+  }
+  // 명단 양식의 흐린 예시('예: 8반')를 고치지 않고 그 아래에 이름을 넣은 칸
+  for (let c = 0; c < (rows[head]?.length ?? 0); c++) {
+    const label = at(head, c).trim()
+    if (!/^예\s*[:：]/.test(label)) continue
+    if (numbered.some(({ row }) => at(row, c).trim() !== '')) warnings.push(`'${label}' 칸 아래의 이름은 읽지 않았어요. 칸 이름을 '8반'처럼 반 이름으로 고쳐 주세요.`)
   }
   // 빈 반은 한 줄로 알린다 (양식처럼 쓰지 않는 반 칸이 여럿 있어도 알림이 길어지지 않게)
   if (empty.length > 0) warnings.push(`${empty.join(', ')}에는 이름이 없어서 뺐어요.`)
